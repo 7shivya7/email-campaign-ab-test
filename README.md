@@ -99,6 +99,6 @@ The data is public. It downloads on its own, with no account, form or approval. 
 
 If you use this code or refer to this work, please credit me and link to this repo:
 
-> shivya (2026). *One email or a targeted one?* https://github.com/7shivya7/email-campaign-ab-test
+> Shivya Kalra (2026). *One email or a targeted one?* https://github.com/7shivya7/email-campaign-ab-test
 
 This covers my code, charts and writing. The source data belongs to its owners and keeps their terms.
