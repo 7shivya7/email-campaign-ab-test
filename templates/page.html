@@ -86,8 +86,9 @@ footer a { color: var(--mens); }
   <p>Each dot is one buyer out of every 10,000 customers. Orders weren't any bigger, so the extra money came from extra buyers.</p>
   <div class="dots">
     {% for arm, name in [("none", "No email"), ("womens", "Women's email"), ("mens", "Men's email")] %}
-    <div><div class="field" aria-hidden="true">{% for _ in range(buyers[arm]) %}<i style="background:var(--{{ arm }})"></i>{% endfor %}</div>
-      <strong class="big">{{ buyers[arm] }}</strong><span>{{ name }}</span></div>
+    {% set buyers = (rate[arm].conversion * 10000) | round | int %}
+    <div><div class="field" aria-hidden="true">{% for _ in range(buyers) %}<i style="background:var(--{{ arm }})"></i>{% endfor %}</div>
+      <strong class="big">{{ buyers }}</strong><span>{{ name }}</span></div>
     {% endfor %}
   </div>
 </div></section>
@@ -137,7 +138,7 @@ footer a { color: var(--mens); }
   unsubscribes or email content. All {{ "{:,}".format(customers) }} customers had bought in the past year.</p></footer>
 
 <script>
-const DATA = {{ payload | json | safe }};
+const DATA = {{ payload | safe }};
 const $ = (id) => document.getElementById(id);
 const ALL_MENS = "mens|mens|mens";
 

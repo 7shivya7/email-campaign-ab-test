@@ -10,7 +10,6 @@ from emailtest.data import ROOT
 INK, SOFT, RULE = "#1f1430", "#75697f", "#e5dfe8"
 COLOR = {"none": "#b9aebf", "womens": "#ff8a3d", "mens": "#6d28d9", "rule": INK}
 NAME = {"none": "No email", "womens": "Women's email", "mens": "Men's email"}
-FIGURES = ROOT / "figures"
 TITLE_FONT = font_manager.FontProperties(fname=ROOT / "assets" / "Fraunces.ttf", size=20)
 
 plt.rcParams.update(
@@ -33,16 +32,14 @@ plt.rcParams.update(
 )
 
 
-def _finish(fig: plt.Figure, title: str, name: str) -> plt.Figure:
+def _finish(fig: plt.Figure, title: str) -> plt.Figure:
     fig.suptitle(title, x=0.02, ha="left", fontproperties=TITLE_FONT)
     fig.tight_layout()
-    FIGURES.mkdir(exist_ok=True)
-    fig.savefig(FIGURES / f"{name}.png")
     return fig
 
 
-def _dollars(value: float, signed: bool = False) -> str:
-    sign = "-" if value < 0 else "+" if signed and value > 0 else ""
+def dollars(value: float, signed: bool = False) -> str:
+    sign = "−" if value < 0 else "+" if signed and value > 0 else ""
     return f"{sign}${abs(value):.2f}"
 
 
@@ -57,10 +54,10 @@ def buyers(df: pd.DataFrame) -> plt.Figure:
         ax.axis("off")
         ax.text(-0.4, count // 10 + 2.1, str(count), size=30, weight="bold", va="center")
         ax.text(3.9 if count > 99 else 2.9, count // 10 + 2.1, NAME[arm], color=SOFT, va="center")
-    return _finish(fig, "Buyers out of every 10,000 customers", "buyers")
+    return _finish(fig, "Buyers out of every 10,000 customers")
 
 
-def intervals(table: pd.DataFrame, title: str, name: str) -> plt.Figure:
+def intervals(table: pd.DataFrame, title: str) -> plt.Figure:
     """Effects with 95% ranges. Needs columns label, arm, effect, low and high."""
     fig, ax = plt.subplots(figsize=(10, 0.62 * len(table) + 1.5))
     y = np.arange(len(table))
@@ -70,9 +67,9 @@ def intervals(table: pd.DataFrame, title: str, name: str) -> plt.Figure:
     ax.scatter(table["effect"], y, s=110, color=colors, zorder=3)
     edge = max(table["high"].max(), 0)
     for row, effect in zip(y, table["effect"], strict=True):
-        ax.text(edge + 0.12, row, _dollars(effect, signed=True), va="center", weight="bold")
+        ax.text(edge + 0.12, row, dollars(effect, signed=True), va="center", weight="bold")
     ax.set_yticks(y, table["label"])
     ax.set_xlim(None, edge + 0.4)
     ax.invert_yaxis()
-    ax.xaxis.set_major_formatter(lambda v, _: _dollars(v))
-    return _finish(fig, title, name)
+    ax.xaxis.set_major_formatter(lambda v, _: dollars(v))
+    return _finish(fig, title)

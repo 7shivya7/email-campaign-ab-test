@@ -59,10 +59,9 @@ The [tests](tests/test_effects.py) run the methods on 100 made-up experiments wh
 ## Run it
 
 ```bash
-pip install -e ".[dev]"
+pip install -r requirements.txt -e ".[dev]"
 jupyter lab analysis.ipynb
-python -m emailtest.page   # rebuild the interactive page
-python -m emailtest.memo   # rebuild the memo page, then print it to PDF
+python -m emailtest.report   # rebuild the page and the memo, then print the memo to PDF
 pytest
 ```
 
@@ -84,8 +83,22 @@ The code checks that the download is the same file I used. A [test](tests/test_r
 
 The MineThatData email challenge, [shared by Kevin Hillstrom](https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html) in 2008. The code downloads the copy hosted for the scikit-uplift project.
 
+## Rebuild it on your own machine
+
+You need Python 3.12 or newer and nothing from me. [`requirements.txt`](requirements.txt) has the exact versions I used. GitHub rebuilds the results from scratch on Linux, Windows and macOS after every change, then [checks them](.github/workflows/tests.yml) against this README.
+
+The data is public. It downloads on its own, with no account, form or approval. If the link ever stops working, get the Hillstrom file elsewhere and save it as `data/hillstrom.csv.gz`.
+
 ## Can this be reused?
 
 - **The data can't be, unless its owner agrees.** I found no license for it, so it isn't in this repo.
 - **The results are about one retailer's two emails.** They don't show that men's emails, or untargeted emails, work better anywhere else.
 - **The code has no license,** so please ask me before reusing it. The title font is [Fraunces](https://github.com/undercasetype/Fraunces), under the SIL Open Font License.
+
+## Credit and citation
+
+If you use this code or refer to this work, please credit me and link to this repo:
+
+> shivya (2026). *One email or a targeted one?* https://github.com/7shivya7/email-campaign-ab-test
+
+This covers my code, charts and writing. The source data belongs to its owners and keeps their terms.
