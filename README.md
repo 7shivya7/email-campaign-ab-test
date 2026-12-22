@@ -85,7 +85,7 @@ The MineThatData email challenge, [shared by Kevin Hillstrom](https://blog.minet
 
 ## Rebuild it on your own machine
 
-You need Python 3.12 or newer and nothing from me. [`requirements.txt`](requirements.txt) has the exact versions I used. GitHub rebuilds the results from scratch on Linux, Windows and macOS after every change, then [checks them](.github/workflows/tests.yml) against this README.
+You need Python 3.12 or newer and nothing from me. [`requirements.txt`](requirements.txt) has the exact versions I used. GitHub rebuilds the results from scratch on Linux and Windows after every change, then [checks them](.github/workflows/tests.yml) against this README. The same rebuild also passed on macOS in December 2026.
 
 The data is public. It downloads on its own, with no account, form or approval. If the link ever stops working, get the Hillstrom file elsewhere and save it as `data/hillstrom.csv.gz`.
 
