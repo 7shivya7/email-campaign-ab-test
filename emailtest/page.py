@@ -64,7 +64,16 @@ def main() -> None:
     env.filters["json"] = lambda data: json.dumps(json.loads(json.dumps(data), parse_float=_short))
     out = ROOT / "docs" / "index.html"
     out.parent.mkdir(exist_ok=True)
-    out.write_text(env.get_template("page.html").render(numbers()), encoding="utf-8")
+    found = numbers()
+    out.write_text(env.get_template("page.html").render(found), encoding="utf-8")
+    results = {key: found[key] for key in ("customers", "buyers", "better")}
+    results["mens"] = {
+        "effect": found["mens"].value,
+        "low": found["mens"].low,
+        "high": found["mens"].high,
+    }
+    results |= found["payload"]
+    out.with_name("results.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     print(f"Saved {out.relative_to(ROOT)}")
 
 

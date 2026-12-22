@@ -1,8 +1,18 @@
 # One email or a targeted one?
 
-A retailer sent 64,000 customers a men's email, a women's email or nothing, split at random. The men's email won. I then tested the idea most teams would try next, picking the right email for each customer, and **it didn't beat sending the men's email to everyone.**
+A retailer sent 64,000 customers a men's email, a women's email or nothing, split at random. The men's email won. I then tested an obvious next idea, picking the right email for each customer, and **it didn't clearly beat sending the men's email to everyone.**
 
 ![The interactive page](docs/page.png)
+
+## Built with
+
+| | |
+|---|---|
+| Type of project | A/B test analysis and marketing analytics |
+| Languages | Python, with HTML, CSS and JavaScript for the web page |
+| Libraries | pandas, NumPy, SciPy, statsmodels, scikit-learn, Matplotlib, Jinja2 |
+| Tools | JupyterLab, pytest, Ruff |
+| Platform | Git, GitHub, GitHub Actions |
 
 <table>
 <tr>
@@ -60,6 +70,22 @@ pytest
 
 Two weeks is short, and some sales may only have come early. The data has no profit, no unsubscribes and no copy of the emails. The test is from around 2008.
 
+## Check the numbers
+
+| Claim | Where it comes from |
+|---|---|
+| The gain from each email, and more buyers or bigger orders | [`analysis.ipynb`](analysis.ipynb), section 2 |
+| Targeting rules and all 27 plans | [`analysis.ipynb`](analysis.ipynb), section 3 |
+| Everything on the interactive page | [`docs/results.json`](docs/results.json) |
+
+The code checks that the download is the same file I used. A [test](tests/test_readme.py) fails if the main numbers here stop matching the results.
+
 ## Data
 
-The MineThatData email challenge, [shared by Kevin Hillstrom](https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html). I found no license for it, so the data isn't in this repo. The code downloads the copy hosted for the scikit-uplift project. The title font is [Fraunces](https://github.com/undercasetype/Fraunces), under the SIL Open Font License.
+The MineThatData email challenge, [shared by Kevin Hillstrom](https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html) in 2008. The code downloads the copy hosted for the scikit-uplift project.
+
+## Can this be reused?
+
+- **The data can't be, unless its owner agrees.** I found no license for it, so it isn't in this repo.
+- **The results are about one retailer's two emails.** They don't show that men's emails, or untargeted emails, work better anywhere else.
+- **The code has no license,** so please ask me before reusing it. The title font is [Fraunces](https://github.com/undercasetype/Fraunces), under the SIL Open Font License.
