@@ -1,0 +1,65 @@
+# One email or a targeted one?
+
+A retailer sent 64,000 customers a men's email, a women's email or nothing, split at random. The men's email won. I then tested the idea most teams would try next, picking the right email for each customer, and **it didn't beat sending the men's email to everyone.**
+
+![The interactive page](docs/page.png)
+
+<table>
+<tr>
+<td width="42%"><a href="memo/decision_memo.pdf"><img src="memo/decision_memo.png" alt="One page decision memo"></a></td>
+<td valign="top">
+
+### Three ways to read this
+
+**[The interactive page](docs/index.html)** lets you build your own targeting plan and see if it wins. Download it and open it in a browser.
+
+**[The one-page memo](memo/decision_memo.pdf)** is for whoever decides what gets sent. It has the answer, the numbers behind it and what to do next.
+
+**[The notebook](analysis.ipynb)** is for whoever checks the work. It goes from testing the split, to measuring each email, to testing the targeting rules.
+
+### The short version
+
+- The men's email added **$0.77** per customer in two weeks, with a range of $0.48 to $1.05.
+- Nearly all of that came from more people buying. Orders weren't bigger.
+- It worked even on people who had only bought women's clothing.
+
+</td>
+</tr>
+</table>
+
+## Testing a rule nobody used
+
+Nobody was actually sent emails by a targeting rule. But since the split was random, about a third of customers happened to get what a given rule would have picked for them. Their real spend shows what the rule is worth.
+
+![Sending rules compared](figures/sending_rules.png)
+
+I tried a simple rule, matching past purchases, and a model that predicts spend under each email. Both land on about zero gain. Then I checked all 27 ways to give the three past-purchase groups a men's email, a women's email or nothing. None clearly beat the men's email to everyone. The ranges are wide, so a small gain could still be hiding. Finding one worth $0.10 per customer would take about 495,000 customers per group.
+
+## The methods
+
+| Question | Method | Code |
+|---|---|---|
+| Was the split fair? | Chi-square and Kruskal-Wallis tests on group sizes and traits | [`effects.py`](emailtest/effects.py) |
+| What did each email change? | Regression adjusted for customer traits, robust errors, Holm correction | [`effects.py`](emailtest/effects.py) |
+| More buyers or bigger orders? | Splitting the gain into the two parts | [`effects.py`](emailtest/effects.py) |
+| Would targeting do better? | Cross-fitted purchase models and doubly robust estimates | [`targeting.py`](emailtest/targeting.py) |
+
+The [tests](tests/test_effects.py) run the methods on 100 made-up experiments where I set the true answer. The 95% ranges contain it about 95% of the time.
+
+## Run it
+
+```bash
+pip install -e ".[dev]"
+jupyter lab analysis.ipynb
+python -m emailtest.page   # rebuild the interactive page
+python -m emailtest.memo   # rebuild the memo page, then print it to PDF
+pytest
+```
+
+## Limits
+
+Two weeks is short, and some sales may only have come early. The data has no profit, no unsubscribes and no copy of the emails. The test is from around 2008.
+
+## Data
+
+The MineThatData email challenge, [shared by Kevin Hillstrom](https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html). I found no license for it, so the data isn't in this repo. The code downloads the copy hosted for the scikit-uplift project. The title font is [Fraunces](https://github.com/undercasetype/Fraunces), under the SIL Open Font License.

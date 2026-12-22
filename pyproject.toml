@@ -1,0 +1,35 @@
+[project]
+name = "emailtest"
+version = "1.0.0"
+description = "Did the campaign work, and would targeting beat it? An analysis of a 64,000 customer email test"
+requires-python = ">=3.12"
+dependencies = [
+    "jinja2>=3.1",
+    "jupyterlab>=4.3",
+    "matplotlib>=3.10",
+    "numpy>=2.2",
+    "pandas>=2.3",
+    "scikit-learn>=1.7",
+    "scipy>=1.15",
+    "statsmodels>=0.14.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.11"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["emailtest"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One email or a targeted one?</title>
+<meta name="description" content="Results of a 64,000 customer email A/B test. See how many people bought after a men's email, a women's email or no email, compare the effect for each kind of customer, build a targeting rule and see if it beats one email for everyone, and work out how many customers the next test needs. Purple and orange page with dot charts, buttons and a slider.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --ink: #1f1430; --soft: #685c73; --rule: #e5dfe8; --mens: #6d28d9; --womens: #ff8a3d; --none: #b9aebf; --cream: #fff4ea;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; color: var(--ink); background: #fff; font: 16px/1.55 Inter, system-ui, sans-serif; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 64px 24px; }
+h1, h2, .big { font-family: Fraunces, Georgia, serif; font-weight: 600; letter-spacing: -0.015em; }
+h1 { margin: 0; max-width: 14ch; font-size: clamp(40px, 7vw, 76px); line-height: 1; }
+h2 { margin: 0; font-size: clamp(27px, 4vw, 38px); line-height: 1.12; max-width: 24ch; }
+p { margin: 12px 0 0; max-width: 62ch; color: var(--soft); }
+.big { display: block; font-size: 52px; line-height: 1; }
+
+.top { background: var(--mens); color: #fff; }
+.top p { color: #e9dcff; font-size: 18px; margin-top: 20px; }
+
+.dots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 36px; align-items: end; }
+.dots i { display: block; aspect-ratio: 1; border-radius: 50%; }
+.dots .field { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; max-width: 250px; direction: ltr; margin-bottom: 18px; }
+.dots span { color: var(--soft); }
+
+.cream { background: var(--cream); }
+.rule { display: grid; grid-template-columns: 3fr 2fr; gap: 56px; margin-top: 32px; align-items: center; }
+fieldset { margin: 0 0 22px; padding: 0; border: 0; }
+legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+legend small { color: var(--soft); font: 400 14px Inter, system-ui, sans-serif; margin-left: 6px; }
+.choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.choices input { position: absolute; opacity: 0; }
+.choices label { position: relative; padding: 11px 8px; border-radius: 8px; background: #fff; text-align: center; cursor: pointer; box-shadow: inset 0 0 0 1px #e6d5c6; }
+.choices label:has(:checked) { background: var(--pick); color: var(--on); font-weight: 600; box-shadow: none; }
+.choices label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.verdict p { color: var(--ink); }
+button { margin-top: 18px; padding: 11px 16px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font: 600 15px Inter, system-ui, sans-serif; cursor: pointer; }
+button:focus-visible, a:focus-visible, input[type=range]:focus-visible { outline: 3px solid var(--womens); outline-offset: 2px; }
+
+.key { display: flex; gap: 22px; margin-top: 18px; font-size: 15px; }
+.key i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 7px; }
+.group { display: grid; grid-template-columns: 210px 1fr 62px; column-gap: 18px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--rule); }
+.group > span { grid-row: span 2; font-weight: 600; }
+.group small { display: block; color: var(--soft); font-weight: 400; font-size: 14px; }
+.track { position: relative; height: 20px; }
+.track::before { content: ""; position: absolute; left: var(--zero); top: -6px; bottom: -6px; width: 1px; background: var(--ink); }
+.track b, .track i { position: absolute; top: 50%; transform: translateY(-50%); border-radius: 9px; }
+.track b { height: 8px; opacity: 0.3; }
+.track i { width: 14px; height: 14px; margin-left: -7px; }
+.group output { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.axis { display: grid; grid-template-columns: 210px 1fr 62px; column-gap: 18px; color: var(--soft); font-size: 14px; margin-top: 8px; }
+.axis div { position: relative; height: 20px; } .axis div span { position: absolute; transform: translateX(-50%); }
+
+.dark { background: var(--ink); color: #fff; } .dark p { color: #cfc4da; }
+.dark a { color: #ffb27f; }
+.size { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 34px; align-items: end; }
+.size label { display: block; font-weight: 600; }
+input[type=range] { width: 100%; margin-top: 18px; accent-color: var(--womens); }
+footer { font-size: 14px; color: var(--soft); padding-block: 32px; } footer p { max-width: 90ch; margin: 0; }
+footer a { color: var(--mens); }
+
+@media (max-width: 760px) {
+  .wrap { padding: 44px 18px; }
+  .rule, .size { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .dots { gap: 16px; } .dots .field { gap: 2px; } .dots .big { font-size: 38px; } .dots span { font-size: 14px; }
+  .group, .axis { grid-template-columns: 1fr 58px; }
+  .group > span { grid-column: 1 / -1; grid-row: auto; }
+  .axis > span { display: none; }
+}
+</style>
+</head>
+<body>
+<section class="top"><div class="wrap">
+  <h1>Send the men's email to everyone</h1>
+  <p>A clothing retailer split 64,000 customers at random and tested two emails. The men's email added
+    $0.77 per customer in two weeks. None of the 26 other plans I tried clearly beat it.</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>The men's email more than doubled the number of buyers</h2>
+  <p>Each dot is one buyer out of every 10,000 customers. Orders weren't any bigger, so the extra money came from extra buyers.</p>
+  <div class="dots">
+    
+    <div><div class="field" aria-hidden="true"><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i><i style="background:var(--none)"></i></div>
+      <strong class="big">57</strong><span>No email</span></div>
+    
+    <div><div class="field" aria-hidden="true"><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i><i style="background:var(--womens)"></i></div>
+      <strong class="big">88</strong><span>Women&#39;s email</span></div>
+    
+    <div><div class="field" aria-hidden="true"><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i><i style="background:var(--mens)"></i></div>
+      <strong class="big">125</strong><span>Men&#39;s email</span></div>
+    
+  </div>
+</div></section>
+
+<section class="cream"><div class="wrap">
+  <h2>Try to beat it</h2>
+  <p>Pick what each kind of customer gets. The result compares your plan with sending everyone the men's email, using real spend
+    from customers who happened to get what you picked.</p>
+  <div class="rule">
+    <form id="plan">
+      
+      
+      <fieldset><legend>Bought only men&#39;s<small>28,818 customers</small></legend><div class="choices">
+        
+        <label style="--pick:var(--mens);--on:#fff"><input type="radio" name="g0" value="mens">Men&#39;s</label>
+        
+        <label style="--pick:var(--womens);--on:#1f1430"><input type="radio" name="g0" value="womens">Women&#39;s</label>
+        
+        <label style="--pick:var(--none);--on:#1f1430"><input type="radio" name="g0" value="none">No email</label>
+        
+      </div></fieldset>
+      
+      
+      <fieldset><legend>Bought only women&#39;s<small>28,734 customers</small></legend><div class="choices">
+        
+        <label style="--pick:var(--mens);--on:#fff"><input type="radio" name="g1" value="mens">Men&#39;s</label>
+        
+        <label style="--pick:var(--womens);--on:#1f1430"><input type="radio" name="g1" value="womens">Women&#39;s</label>
+        
+        <label style="--pick:var(--none);--on:#1f1430"><input type="radio" name="g1" value="none">No email</label>
+        
+      </div></fieldset>
+      
+      
+      <fieldset><legend>Bought both<small>6,448 customers</small></legend><div class="choices">
+        
+        <label style="--pick:var(--mens);--on:#fff"><input type="radio" name="g2" value="mens">Men&#39;s</label>
+        
+        <label style="--pick:var(--womens);--on:#1f1430"><input type="radio" name="g2" value="womens">Women&#39;s</label>
+        
+        <label style="--pick:var(--none);--on:#1f1430"><input type="radio" name="g2" value="none">No email</label>
+        
+      </div></fieldset>
+      
+    </form>
+    <div class="verdict" aria-live="polite">
+      <strong class="big" id="gap"></strong>
+      <p id="verdict"></p>
+      <button type="button" id="best">Show the best of all 27 plans</button>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>The men's email worked on every group</h2>
+  <p>Extra spend per customer compared with no email. The bars are 95% ranges, so a bar that crosses the line could mean no effect.</p>
+  <div class="key"><span><i style="background:var(--mens)"></i>Men's email</span><span><i style="background:var(--womens)"></i>Women's email</span></div>
+  <div id="groups"></div>
+  <div class="axis"><span></span><div id="axis"></div></div>
+</div></section>
+
+<section class="dark"><div class="wrap">
+  <h2>How big should the next test be?</h2>
+  <p>This test can't rule out a small gain from targeting. Finding one takes far more customers.</p>
+  <div class="size">
+    <div><label for="gain">Smallest gain worth finding: <output id="gain-text"></output> per customer</label>
+      <input type="range" id="gain" min="0.10" max="1" step="0.05" value="0.25"></div>
+    <div><strong class="big" id="needed"></strong><p>customers in each group, for an 80% chance of noticing it</p></div>
+  </div>
+</div></section>
+
+<footer class="wrap"><p>Data: MineThatData email challenge, shared by Kevin Hillstrom in 2008. It covers two weeks of sales, with no profit,
+  unsubscribes or email content. All 64,000 customers had bought in the past year.</p></footer>
+
+<script>
+const DATA = {"effects": [{"group": "Everyone", "customers": 64000, "mens": {"effect": 0.7669, "low": 0.4826, "high": 1.0512}, "womens": {"effect": 0.4247, "low": 0.1694, "high": 0.6799}}, {"group": "Bought only men's", "customers": 28818, "mens": {"effect": 0.6781, "low": 0.241, "high": 1.1152}, "womens": {"effect": 0.2691, "low": -0.1328, "high": 0.6709}}, {"group": "Bought only women's", "customers": 28734, "mens": {"effect": 0.6162, "low": 0.2692, "high": 0.9633}, "womens": {"effect": 0.6363, "low": 0.2999, "high": 0.9726}}, {"group": "Bought both", "customers": 6448, "mens": {"effect": 1.8314, "low": 0.4876, "high": 3.1753}, "womens": {"effect": 0.1783, "low": -0.8117, "high": 1.1682}}, {"group": "New in the past year", "customers": 32144, "mens": {"effect": 0.96, "low": 0.594, "high": 1.326}, "womens": {"effect": 0.7328, "low": 0.403, "high": 1.0627}}, {"group": "Longer-term customers", "customers": 31856, "mens": {"effect": 0.5713, "low": 0.1359, "high": 1.0066}, "womens": {"effect": 0.1201, "low": -0.2712, "high": 0.5114}}, {"group": "Buys online", "customers": 28217, "mens": {"effect": 0.8498, "low": 0.3961, "high": 1.3036}, "womens": {"effect": 0.4139, "low": 0.0227, "high": 0.805}}, {"group": "Buys by phone", "customers": 28021, "mens": {"effect": 0.5543, "low": 0.1516, "high": 0.9569}, "womens": {"effect": 0.2294, "low": -0.1229, "high": 0.5818}}, {"group": "Buys both ways", "customers": 7762, "mens": {"effect": 1.22, "low": 0.4018, "high": 2.0382}, "womens": {"effect": 1.1755, "low": 0.2783, "high": 2.0728}}], "rules": {"none|none|none": {"spend": 0.6546, "gap": -0.7635, "low": -1.048, "high": -0.4789}, "none|none|womens": {"spend": 0.6725, "gap": -0.7455, "low": -1.0296, "high": -0.4615}, "none|none|mens": {"spend": 0.8399, "gap": -0.5781, "low": -0.828, "high": -0.3282}, "none|womens|none": {"spend": 0.9376, "gap": -0.4805, "low": -0.7817, "high": -0.1792}, "none|womens|womens": {"spend": 0.9555, "gap": -0.4625, "low": -0.7633, "high": -0.1618}, "none|womens|mens": {"spend": 1.1229, "gap": -0.2951, "low": -0.5638, "high": -0.0264}, "none|mens|none": {"spend": 0.9281, "gap": -0.4899, "low": -0.7285, "high": -0.2513}, "none|mens|womens": {"spend": 0.946, "gap": -0.472, "low": -0.71, "high": -0.234}, "none|mens|mens": {"spend": 1.1135, "gap": -0.3046, "low": -0.5005, "high": -0.1086}, "womens|none|none": {"spend": 0.7791, "gap": -0.639, "low": -0.9362, "high": -0.3417}, "womens|none|womens": {"spend": 0.797, "gap": -0.621, "low": -0.9178, "high": -0.3243}, "womens|none|mens": {"spend": 0.9644, "gap": -0.4536, "low": -0.7178, "high": -0.1894}, "womens|womens|none": {"spend": 1.0621, "gap": -0.356, "low": -0.6692, "high": -0.0427}, "womens|womens|womens": {"spend": 1.08, "gap": -0.338, "low": -0.6508, "high": -0.0253}, "womens|womens|mens": {"spend": 1.2474, "gap": -0.1706, "low": -0.4527, "high": 0.1115}, "womens|mens|none": {"spend": 1.0526, "gap": -0.3654, "low": -0.6191, "high": -0.1118}, "womens|mens|womens": {"spend": 1.0705, "gap": -0.3475, "low": -0.6005, "high": -0.0945}, "womens|mens|mens": {"spend": 1.238, "gap": -0.1801, "low": -0.394, "high": 0.0339}, "mens|none|none": {"spend": 0.9591, "gap": -0.4589, "low": -0.6653, "high": -0.2525}, "mens|none|womens": {"spend": 0.9771, "gap": -0.441, "low": -0.6467, "high": -0.2352}, "mens|none|mens": {"spend": 1.1445, "gap": -0.2735, "low": -0.4286, "high": -0.1184}, "mens|womens|none": {"spend": 1.2421, "gap": -0.1759, "low": -0.4047, "high": 0.0529}, "mens|womens|womens": {"spend": 1.2601, "gap": -0.158, "low": -0.3862, "high": 0.0702}, "mens|womens|mens": {"spend": 1.4275, "gap": 0.0095, "low": -0.1744, "high": 0.1933}, "mens|mens|none": {"spend": 1.2326, "gap": -0.1854, "low": -0.3216, "high": -0.0491}, "mens|mens|womens": {"spend": 1.2506, "gap": -0.1674, "low": -0.3026, "high": -0.0323}, "mens|mens|mens": {"spend": 1.418, "gap": 0.0, "low": 0.0, "high": 0.0}}, "needed_for_a_dollar": 4949};
+const $ = (id) => document.getElementById(id);
+const ALL_MENS = "mens|mens|mens";
+
+function dollars(value, signed = true) {
+  const cents = Math.round(value * 100) / 100 || 0;
+  const sign = cents < 0 ? "−" : signed && cents > 0 ? "+" : "";
+  return `${sign}$${Math.abs(cents).toFixed(2)}`;
+}
+
+// Try to beat it
+const picks = () => [0, 1, 2].map((g) => $("plan").elements[`g${g}`].value).join("|");
+
+function choose(plan) {
+  plan.split("|").forEach((arm, g) => { $("plan").elements[`g${g}`].value = arm; });
+  judge();
+}
+
+function judge() {
+  const plan = picks();
+  const { gap, low, high } = DATA.rules[plan];
+  $("gap").textContent = plan === ALL_MENS ? "$0.00" : dollars(gap);
+  const range = `per customer, likely between ${dollars(low)} and ${dollars(high)}.`;
+  $("verdict").textContent = plan === ALL_MENS ? "This is the men's email to everyone. Change a group to try and beat it."
+    : high < 0 ? `${range} That's worse than the men's email to everyone.`
+    : low > 0 ? `${range} That beats the men's email to everyone.`
+    : `${range} The range includes zero, so this isn't a clear win or loss.`;
+}
+
+$("plan").addEventListener("change", judge);
+$("best").addEventListener("click", () => {
+  const others = Object.keys(DATA.rules).filter((plan) => plan !== ALL_MENS);
+  choose(others.reduce((a, b) => (DATA.rules[b].gap > DATA.rules[a].gap ? b : a)));
+});
+
+// Effects for each kind of customer
+function drawGroups() {
+  const emails = ["mens", "womens"];
+  const edges = DATA.effects.flatMap((row) => emails.flatMap((e) => [row[e].low, row[e].high]));
+  const [min, max] = [Math.floor(Math.min(...edges)), Math.ceil(Math.max(...edges))];
+  const spot = (value) => `${((value - min) / (max - min)) * 100}%`;
+  $("groups").style.setProperty("--zero", spot(0));
+  $("groups").innerHTML = DATA.effects.map((row) => {
+    const bars = emails.map((email) => {
+      const { effect, low, high } = row[email];
+      return `<div class="track" title="${dollars(low)} to ${dollars(high)}">
+        <b style="left:${spot(low)};right:calc(100% - ${spot(high)});background:var(--${email})"></b>
+        <i style="left:${spot(effect)};background:var(--${email})"></i></div><output>${dollars(effect)}</output>`;
+    }).join("");
+    return `<div class="group"><span>${row.group}<small>${row.customers.toLocaleString("en-US")} customers</small></span>${bars}</div>`;
+  }).join("");
+  for (let tick = min; tick <= max; tick += 1) {
+    $("axis").insertAdjacentHTML("beforeend", `<span style="left:${spot(tick)}">${dollars(tick).replace(".00", "")}</span>`);
+  }
+}
+
+// Size of the next test
+function sizeTest() {
+  const gain = Number($("gain").value);
+  $("gain-text").textContent = dollars(gain, false);
+  $("needed").textContent = (Math.round(DATA.needed_for_a_dollar / gain ** 2 / 100) * 100).toLocaleString("en-US");
+}
+
+$("gain").addEventListener("input", sizeTest);
+choose(ALL_MENS);
+drawGroups();
+sizeTest();
+</script>
+</body>
+</html>

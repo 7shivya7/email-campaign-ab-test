@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Decision memo: the email test</title>
+<style>
+@font-face { font-family: Fraunces; src: url(../assets/Fraunces.ttf); font-weight: 100 900; }
+@page { size: Letter; margin: 0; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; color: #1f1430; font: 10.5pt/1.5 Inter, system-ui, sans-serif; }
+main { width: 8.5in; height: 10.98in; margin: auto; display: flex; flex-direction: column; }
+header { background: #6d28d9; color: #fff; padding: 0.55in 0.7in 0.45in; }
+header p { margin: 0; max-width: 5.9in; font-size: 11.5pt; }
+h1 { margin: 0 0 12px; font: 600 33pt/1.05 Fraunces, serif; letter-spacing: -0.015em; }
+h2 { margin: 0 0 6px; font: 600 15pt/1.2 Fraunces, serif; }
+.body { padding: 0.35in 0.7in 0.4in; flex: 1; display: flex; flex-direction: column; gap: 0.27in; }
+.numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3in; }
+.numbers strong { display: block; font: 600 29pt/1.1 Fraunces, serif; }
+.numbers span { color: #75697f; font-size: 9.5pt; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 6px 0; text-align: right; border-bottom: 1px solid #e5dfe8; }
+th { color: #75697f; font-weight: 500; }
+th:first-child, td:first-child { text-align: left; }
+tr.best td { font-weight: 650; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4in; }
+p, ol { margin: 0; } ol { padding-left: 18px; } li { margin-bottom: 5px; }
+footer { margin-top: auto; color: #75697f; font-size: 8.5pt; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Send the men's email to everyone</h1>
+    <p>A retailer tested two emails on {{ "{:,}".format(customers) }} customers, split at random. The men's email did best,
+      and choosing an email for each customer didn't beat it.</p>
+  </header>
+  <div class="body">
+    <section class="numbers">
+      <div><strong>{{ mens.value | dollars(True) }}</strong><span>extra spend per customer in two weeks, likely between
+        {{ mens.low | dollars }} and {{ mens.high | dollars }}</span></div>
+      <div><strong>{{ "%.1f" % (rate.mens.conversion / rate.none.conversion) }} times</strong><span>as many buyers as with no email</span></div>
+      <div><strong>{{ match.gap | dollars(True) }}</strong><span>from matching emails to past purchases, likely between
+        {{ match.low | dollars }} and {{ match.high | dollars(True) }}</span></div>
+    </section>
+
+    <section>
+      <h2>What happened</h2>
+      <table>
+        <tr><th></th><th>Visited</th><th>Bought</th><th>Spend per customer</th></tr>
+        {% for arm, name, color in [("mens", "Men's email", "#6d28d9"), ("womens", "Women's email", "#ff8a3d"), ("none", "No email", "#b9aebf")] %}
+        <tr{% if arm == "mens" %} class="best"{% endif %}>
+          <td><span class="dot" style="background:{{ color }}"></span>{{ name }}</td>
+          <td>{{ "%.1f" % (rate[arm].visit * 100) }}%</td>
+          <td>{{ "%.2f" % (rate[arm].conversion * 100) }}%</td>
+          <td>{{ rate[arm].spend | dollars }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </section>
+
+    <section class="two">
+      <div>
+        <h2>Why not target?</h2>
+        <p>The men's email worked on everyone, even customers who had only bought women's clothing. That leaves little for
+          targeting to add. A model that picked the best email for each customer came out at {{ model.gap | dollars(True) }}
+          per customer, which is no better than the simple rule.</p>
+      </div>
+      <div>
+        <h2>What the data can't say</h2>
+        <p>Why the men's email won, because the emails aren't in the data. Whether sales lasted past two weeks.
+          How many people unsubscribed. And whether targeting adds a small gain that this test was too small to see.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Next steps</h2>
+      <ol>
+        <li>Send the men's email to the full list.</li>
+        <li>Don't build a targeting system on this evidence.</li>
+        <li>Test a new women's email against the men's. To notice a gap of $0.25 per customer, plan for about
+          {{ "{:,}".format((needed / 1000) | round | int * 1000) }} customers in each group.</li>
+        <li>Track sales for longer, and count unsubscribes.</li>
+      </ol>
+    </section>
+    <footer>Data: MineThatData email challenge, shared by Kevin Hillstrom in 2008. Ranges are 95% intervals.
+      Full work in analysis.ipynb.</footer>
+  </div>
+</main>
+</body>
+</html>
