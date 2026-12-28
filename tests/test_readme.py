@@ -15,6 +15,18 @@ def test_gain_matches_the_results():
     assert f"range of ${mens['low']:.2f} to ${mens['high']:.2f}" in README
 
 
+def test_gain_came_from_more_buyers():
+    parts = RESULTS["gain_parts"]
+    assert parts["more buyers"] > 0.95 * sum(parts.values())
+    assert "Nearly all of that came from more people buying" in README
+
+
+def test_mens_email_worked_on_buyers_of_womens_clothing():
+    groups = {row["group"]: row for row in RESULTS["effects"]}
+    assert groups["Bought only women's"]["mens"]["low"] > 0
+    assert "worked even on people who had only bought women's clothing" in README
+
+
 def test_no_plan_clearly_beats_one_email():
     assert len(RESULTS["rules"]) == 27
     assert not any(plan["low"] > 0 for plan in RESULTS["rules"].values())

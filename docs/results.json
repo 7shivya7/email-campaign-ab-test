@@ -291,5 +291,9 @@
       "high": 0.0
     }
   },
-  "needed_for_a_dollar": 4949
+  "needed_for_a_dollar": 4949,
+  "gain_parts": {
+    "more buyers": 0.7758,
+    "bigger orders": -0.006
+  }
 }
