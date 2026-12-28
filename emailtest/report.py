@@ -60,6 +60,7 @@ def numbers() -> dict:
         "rate": df.groupby("arm")[["visit", "conversion", "spend"]].mean().to_dict("index"),
         "mens": effects.effect(df, "mens", "spend"),
         "gain_parts": effects.split_the_gain(df, "mens"),
+        "capped": effects.capped_order_effects(df, "mens"),
         "match": comparison.loc["Match past purchases"],
         "model": comparison.loc["Model picks for each customer"],
         "better": int((combinations["low"] > 0).sum()),
@@ -82,6 +83,7 @@ def main() -> None:
         print(f"Saved {out.relative_to(ROOT)}")
     # The README quotes these too, but the page doesn't need them
     results["gain_parts"] = {part: round(gain, 4) for part, gain in found["gain_parts"].items()}
+    results["capped_orders"] = found["capped"].round(4).reset_index().to_dict("records")
     RESULTS.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 
 

@@ -295,5 +295,35 @@
   "gain_parts": {
     "more buyers": 0.7758,
     "bigger orders": -0.006
-  }
+  },
+  "capped_orders": [
+    {
+      "cap": 400,
+      "orders_cut": 19,
+      "effect": 0.7466,
+      "low": 0.4758,
+      "high": 1.0174
+    },
+    {
+      "cap": 300,
+      "orders_cut": 46,
+      "effect": 0.7018,
+      "low": 0.4583,
+      "high": 0.9453
+    },
+    {
+      "cap": 200,
+      "orders_cut": 93,
+      "effect": 0.608,
+      "low": 0.4029,
+      "high": 0.8132
+    },
+    {
+      "cap": 100,
+      "orders_cut": 234,
+      "effect": 0.4209,
+      "low": 0.2854,
+      "high": 0.5564
+    }
+  ]
 }

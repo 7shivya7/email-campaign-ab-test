@@ -31,6 +31,7 @@ A retailer sent 64,000 customers a men's email, a women's email or nothing, spli
 
 - The men's email added **$0.77** per customer in two weeks, with a range of $0.48 to $1.05.
 - Nearly all of that came from more people buying. Orders weren't bigger.
+- It doesn't depend on a few big orders. Counting no order above $200 cuts the gain to $0.61, with a range of $0.40 to $0.81, still clearly above zero.
 - It worked even on people who had only bought women's clothing.
 
 </td>
@@ -52,6 +53,7 @@ I tried a simple rule, matching past purchases, and a model that predicts spend 
 | Was the split fair? | Chi-square and Kruskal-Wallis tests on group sizes and traits | [`effects.py`](emailtest/effects.py) |
 | What did each email change? | Regression adjusted for customer traits, robust errors, Holm correction | [`effects.py`](emailtest/effects.py) |
 | More buyers or bigger orders? | Splitting the gain into the two parts | [`effects.py`](emailtest/effects.py) |
+| Do a few big orders drive it? | The same regression with large orders capped | [`effects.py`](emailtest/effects.py) |
 | Would targeting do better? | Cross-fitted purchase models and doubly robust estimates | [`targeting.py`](emailtest/targeting.py) |
 
 The [tests](tests/test_effects.py) run the methods on 100 made-up experiments where I set the true answer. The 95% ranges contain it about 95% of the time.

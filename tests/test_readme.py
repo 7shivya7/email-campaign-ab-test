@@ -21,6 +21,14 @@ def test_gain_came_from_more_buyers():
     assert "Nearly all of that came from more people buying" in README
 
 
+def test_gain_survives_capping_big_orders():
+    capped = {row["cap"]: row for row in RESULTS["capped_orders"]}
+    assert all(row["low"] > 0 for row in capped.values())
+    row = capped[200]
+    assert f"Counting no order above $200 cuts the gain to ${row['effect']:.2f}" in README
+    assert f"range of ${row['low']:.2f} to ${row['high']:.2f}" in README
+
+
 def test_mens_email_worked_on_buyers_of_womens_clothing():
     groups = {row["group"]: row for row in RESULTS["effects"]}
     assert groups["Bought only women's"]["mens"]["low"] > 0

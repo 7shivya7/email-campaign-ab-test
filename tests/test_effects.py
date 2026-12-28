@@ -2,7 +2,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from emailtest.effects import Estimate, customers_needed, effect, fairness_checks, split_the_gain
+from emailtest.effects import (
+    Estimate,
+    capped_order_effects,
+    customers_needed,
+    effect,
+    fairness_checks,
+    split_the_gain,
+)
 from emailtest.targeting import (
     CHOICES,
     compare_combinations,
@@ -62,6 +69,16 @@ def test_gain_parts_add_up_to_the_plain_difference(test_data):
     parts = split_the_gain(test_data, "mens")
     assert sum(parts.values()) == pytest.approx(means["mens"] - means["none"])
     assert parts["bigger orders"] == pytest.approx(0)
+
+
+def test_cap_removes_a_gain_that_comes_from_a_few_big_orders(test_data):
+    """Ten huge orders look like a gain from the women's email, which does nothing here."""
+    lucky = test_data.index[test_data["arm"] == "womens"][:10]
+    data = test_data.assign(spend=test_data["spend"].mask(test_data.index.isin(lucky), 5_000))
+    assert effect(data, "womens", "spend").value > 4
+    capped = capped_order_effects(data, "womens", caps=(50,)).loc[50]
+    assert capped["orders_cut"] == 10
+    assert capped["low"] < 0 < capped["high"]
 
 
 def test_rule_value_is_right_even_when_predictions_are_bad(test_data):

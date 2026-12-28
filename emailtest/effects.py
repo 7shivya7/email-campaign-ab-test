@@ -83,6 +83,19 @@ def spend_effects_by_group(df: pd.DataFrame, column: str) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["label", "arm", "effect", "low", "high"])
 
 
+def capped_order_effects(df: pd.DataFrame, email: str, caps=(400, 300, 200, 100)) -> pd.DataFrame:
+    """Extra spend if no order could count for more than each cap.
+
+    A few big orders can swing an average. If the gain survives the caps, they aren't the cause.
+    """
+    rows = {}
+    for cap in caps:
+        e = effect(df.assign(spend=df["spend"].clip(upper=cap)), email, "spend")
+        rows[cap] = [int(df["spend"].gt(cap).sum()), e.value, e.low, e.high]
+    columns = ["orders_cut", "effect", "low", "high"]
+    return pd.DataFrame.from_dict(rows, orient="index", columns=columns).rename_axis("cap")
+
+
 def split_the_gain(df: pd.DataFrame, email: str) -> dict[str, float]:
     """Divide the extra spend per customer into more buyers and bigger orders."""
     by_arm = df.groupby("arm").agg(buy_rate=("conversion", "mean"), spend=("spend", "mean"))
